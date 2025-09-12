@@ -1,13 +1,24 @@
-const express = require ('express');
-const {getAllFigtherControllers,getFigtherIdControllers, addFigtherControllers, updateFigtherControllers, deleteFigtherControllers, } = require ('../controllers/figther_controller')
-const {checkFigtherTypes} = require ('../utils/checkFigtherTypes')
+const express = require('express');
+const {
+  getAllFigtherControllers,
+  getFigtherIdControllers,
+  addFigtherControllers,
+  updateFigtherControllers,
+  deleteFigtherControllers,
+  getExternalFighters,
+  importExternalFighters,
+} = require('../controllers/figther_controller');
+const { checkFigtherTypes } = require('../utils/checkFigtherTypes');
 
-const FigtherRouter = express.Router ();
+const FigtherRouter = express.Router();
 
-FigtherRouter.get('/', getAllFigtherControllers)
-FigtherRouter.get('/:id', getFigtherIdControllers)
-FigtherRouter.post('/', addFigtherControllers)
-FigtherRouter.put('/', updateFigtherControllers)
-FigtherRouter.delete('/:id', deleteFigtherControllers)
+FigtherRouter.get('/', getAllFigtherControllers);
+FigtherRouter.get('/:id', getFigtherIdControllers);
+FigtherRouter.post('/', checkFigtherTypes, addFigtherControllers);
+FigtherRouter.put('/:id', checkFigtherTypes, updateFigtherControllers);
+FigtherRouter.delete('/:id', deleteFigtherControllers);
 
-module.exports = FigtherRouter; 
+FigtherRouter.get('/external', getExternalFighters);
+FigtherRouter.post('/external/import', importExternalFighters);
+
+module.exports = { FigtherRouter };

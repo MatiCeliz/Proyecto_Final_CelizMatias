@@ -1,45 +1,77 @@
-const { request, response } = require ("express")
-const {getAllFigtherService, addFigtherService, updateFigtherService, deleteFigtherService, } = require ("../services/figther_service")
-const figtherRouter = require ("../routes/figther_routes")
+const { getAllFigtherService, addFigtherService, updateFigtherService, deleteFigtherService, getFigtherByIdService } = require("../services/figther_service");
+const figtherService = require('../services/figther_service');
+const Fighter = require('../models/figther_models');
 
+const getAllFigtherControllers = async (request, response) => {
+  const AllFigther = await getAllFigtherService(request);
+  response.json(AllFigther);
+};
 
-const getAllFigtherControllers = async ( request, response ) => {
+const getFigtherIdControllers = async (request, response) => {
+  const figtherById = await getFigtherByIdService(request);
+  response.json(figtherById);
+};
 
-    const AllFigther = await getAllFigtherService (request)
+const addFigtherControllers = async (request, response) => {
+  const newFigther = await addFigtherService(request);
+  response.json(newFigther);
+};
 
-    response.json (AllFigther)
+const updateFigtherControllers = async (request, response) => {
+  const FigtherToEdit = await updateFigtherService(request);
+  response.json(FigtherToEdit);
+};
 
+const deleteFigtherControllers = async (request, response) => {
+  const FigtherToDelete = await deleteFigtherService(request);
+  response.json(FigtherToDelete);
+};
+
+async function getExternalFighters(req, res) {
+  try {
+    const externalData = await figtherService.fetchExternalFighters();
+    res.json({ success: true, data: externalData });
+  } catch (error) {
+    console.error('getExternalFighters:', error.message);
+    res.status(500).json({ success: false, error: 'No se pudo obtener la lista externa' });
+  }
 }
 
-const getFigtherIdControllers = async (request, response ) => {
-    const figtherById = await getFigtherIdControllers (request)
+async function importExternalFighters(req, res) {
+  try {
+    const externalData = await figtherService.fetchExternalFighters();
 
-    response.json (figtherById)
-}
+    const list = Array.isArray(externalData)
+      ? externalData
+      : externalData.fighters || [];
 
-const addFigtherControllers = async ( request , response ) => {
-    const newFigther = await addFigtherService (request)
-    
-    response.json (newFigther)
-}
+    const saved = [];
+    for (const ext of list) {
+      const mapped = figtherService.mapExternalToModel(ext);
+      const filter = { name: mapped.name };
 
-const updateFigtherControllers = async (request, response)=> {
-    const FigtherToEdit = await updateFigtherService (request)
+      const doc = await Fighter.findOneAndUpdate(filter, mapped, {
+        new: true,
+        upsert: true,
+        setDefaultsOnInsert: true
+      });
 
-    response.json (FigtherToEdit)
-}
+      saved.push(doc);
+    }
 
-const deleteFigtherControllers = async ( request, response) => {
-    const FigtherToDelete = await deleteFigtherService (request)
-
-
-    response.json(FigtherToDelete)
+    res.json({ success: true, count: saved.length, data: saved });
+  } catch (error) {
+    console.error('importExternalFighters:', error.message);
+    res.status(500).json({ success: false, error: 'No se pudo importar a la base de datos' });
+  }
 }
 
 module.exports = {
-    getAllFigtherControllers,
-    getFigtherIdControllers,
-    addFigtherControllers,
-    updateFigtherControllers,
-    deleteFigtherControllers,
-}
+  getAllFigtherControllers,
+  getFigtherIdControllers,
+  addFigtherControllers,
+  updateFigtherControllers,
+  deleteFigtherControllers,
+  getExternalFighters,
+  importExternalFighters,
+};

@@ -19,7 +19,7 @@
   "homepage": "https://github.com/MatiCeliz/Proyecto_Final_CelizMatias#readme",
   "description": "",
   "dependencies": {
-    "axios": "^1.11.0",
+    "axios": "^1.12.0",
     "bcryptjs": "^3.0.2",
     "dotenv": "^17.2.2",
     "express": "^5.1.0",
